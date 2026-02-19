@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NDMA – Disaster Relief Fund Distribution System</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+
+<style>
+/* ═══════════════ TOKENS ═══════════════ */
+:root {
+  --navy:      #00205B;
+  --navy-d:    #00154A;
+  --navy-m:    #003399;
+  --navy-l:    #E8EEF8;
+  --saffron:   #FF6200;
+  --saff-d:    #D94F00;
+  --saff-l:    #FFF4EE;
+  --green:     #006B35;
+  --green-l:   #E8F5EE;
+  --gold:      #B8860B;
+  --white:     #FFFFFF;
+  --off:       #F3F5F9;
+  --surface:   #FAFBFD;
+  --border:    #CDD5E4;
+  --border-d:  #A8B4CC;
+  --text:      #0D1B3E;
+  --muted:     #5C6B8A;
+  --lt:        #9AAABF;
+  --ok:        #166534; --ok-bg:#F0FDF4; --ok-br:#86EFAC;
+  --err:       #991B1B; --err-bg:#FEF2F2; --err-br:#FCA5A5;
+  --warn:      #92400E; --warn-bg:#FFFBEB; --warn-br:#FCD34D;
+  --inf-bg:    #EFF6FF; --inf-br:#BFDBFE;
+  --shadow:    0 2px 12px rgba(0,32,91,.09), 0 1px 3px rgba(0,0,0,.06);
+  --shadow-lg: 0 8px 32px rgba(0,32,91,.14), 0 2px 8px rgba(0,0,0,.08);
+}
+
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; }
+body {
+  font-family:'IBM Plex Sans',sans-serif;
+  background:var(--off);
+  color:var(--text);
+  font-size:15px;
+  line-height:1.6;
+  min-height:100vh;
+}
+
+/* ═══ SAFFRON BAR ═══ */
+.bar-top {
+  height:6px;
+  background:linear-gradient(90deg, var(--saffron) 0%, #FF9F5A 40%, var(--saffron) 100%);
+}
+.bar-green {
+  height:3px;
+  background:var(--green);
+}
+
+/* ═══ HEADER ═══ */
+header {
+  background:var(--white);
+  border-bottom:3px solid var(--navy);
+  box-shadow:var(--shadow);
+  position:sticky;
+  top:0;
+  z-index:200;
+}
+.hdr {
+  max-width:1140px;
+  margin:0 auto;
+  padding:0 28px;
+  height:80px;
+  display:flex;
+  align-items:center;
+  gap:18px;
+}
+.wheel { width:62px; height:62px; flex-shrink:0; }
+
+.hdr-text { flex:1; }
+.hdr-text h1 {
+  font-family:'EB Garamond',serif;
+  font-size:1.28rem;
+  font-weight:700;
+  color:var(--navy-d);
+  letter-spacing:-.01em;
+  line-height:1.2;
+}
+.hdr-badges { display:flex; flex-direction:column; gap:4px; align-items:flex-end; }
+.hb {
+  font-size:.6rem;
+  font-weight:700;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  padding:3px 10px;
+  border-radius:2px;
+  white-space:nowrap;
+}
+.hb-n { background:var(--navy); color:#fff; }
+.hb-s { background:var(--saffron); color:#fff; }
+.hb-g { background:var(--green); color:#fff; }
+
+/* ═══ TICKER ═══ */
+.ticker {
+  background:var(--navy-d);
+  padding:6px 0;
+  overflow:hidden;
+  white-space:nowrap;
+  font-size:.71rem;
+  color:rgba(255,255,255,.7);
+}
+.ticker-track {
+  display:inline-block;
+  animation:ticker 50s linear infinite;
+  padding-left:100%;
+}
+@keyframes ticker { to { transform:translateX(-100%); } }
+.ticker-track span { margin:0 44px; }
+.ticker-track .dot { color:var(--saffron); }
+
+/* ═══ BREADCRUMB ═══ */
+.breadcrumb {
+  background:var(--navy);
+  padding:8px 0;
+  font-size:.73rem;
+  color:rgba(255,255,255,.55);
+}
+.bc-in {
+  max-width:1140px;
+  margin:0 auto;
+  padding:0 28px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.bc-in b { color:rgba(255,255,255,.92); }
+.bc-sep { opacity:.4; }
+
+/* ═══ MAIN ═══ */
+main { max-width:1140px; margin:0 auto; padding:28px 28px 72px; }
+
+.pg-head {
+  margin-bottom:24px;
+  padding-bottom:16px;
+  border-bottom:2px solid var(--border);
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+}
+.pg-head h2 {
+  font-family:'EB Garamond',serif;
+  font-size:1.65rem;
+  font-weight:700;
+  color:var(--navy-d);
+  letter-spacing:-.01em;
+}
+.pg-head p { font-size:.83rem; color:var(--muted); margin-top:3px; }
+.chain-badge {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  background:var(--navy-d);
+  color:#fff;
+  padding:7px 14px;
+  border-radius:4px;
+  font-size:.72rem;
+  font-weight:600;
+  letter-spacing:.04em;
+  white-space:nowrap;
+}
+.chain-badge .dot-live {
+  width:7px; height:7px;
+  border-radius:50%;
+  background:#4ADE80;
+  animation:pulse 2s infinite;
+  flex-shrink:0;
+}
+@keyframes pulse {
+  0%,100% { opacity:1; box-shadow:0 0 0 0 rgba(74,222,128,.5); }
+  50% { opacity:.8; box-shadow:0 0 0 5px rgba(74,222,128,0); }
+}
+
+/* ═══ TABS ═══ */
+.tab-bar {
+  display:flex;
+  border-bottom:2px solid var(--navy);
+  margin-bottom:28px;
+  gap:4px;
+}
+.tab {
+  position:relative;
+  bottom:-2px;
+  padding:12px 28px;
+  font-family:'IBM Plex Sans',sans-serif;
+  font-size:.84rem;
+  font-weight:600;
+  color:var(--muted);
+  background:var(--off);
+  border:2px solid var(--border);
+  border-bottom:none;
+  border-radius:6px 6px 0 0;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  transition:all .2s;
+  letter-spacing:.01em;
+  user-select:none;
+}
+.tab:hover:not(.on) { background:var(--white); color:var(--navy); }
+.tab.on {
+  background:var(--white);
+  color:var(--navy-d);
+  border-color:var(--navy);
+  border-bottom:2px solid var(--white);
+  font-weight:700;
+}
+.tab.on::before {
+  content:'';
+  position:absolute;
+  top:0; left:0; right:0;
+  height:3px;
+  background:var(--saffron);
+  border-radius:4px 4px 0 0;
+}
+.tab-num {
+  width:20px; height:20px;
+  background:var(--navy);
+  color:#fff;
+  border-radius:50%;
+  font-size:.65rem;
+  font-weight:700;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+}
+.tab.on .tab-num { background:var(--saffron); }
+
+/* ═══ PANELS ═══ */
+.panel { display:none; animation:fadeIn .25s ease; }
+.panel.on { display:block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+
+/* ═══ GRID ═══ */
+.g2 { display:grid; grid-template-columns:1fr 1fr; gap:22px; align-items:start; }
+@media(max-width:760px) { .g2 { grid-template-columns:1fr; } }
+
+/* ═══ CARD ═══ */
+.card {
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:6px;
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+.card-hd {
+  background:var(--navy);
+  color:#fff;
+  padding:13px 20px;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  font-family:'EB Garamond',serif;
+  font-size:1.05rem;
+  font-weight:600;
+  letter-spacing:.01em;
+}
+.card-hd.saffron { background:var(--saffron); }
+.card-hd.green   { background:var(--green); }
+.card-bd { padding:24px 22px; }
+
+/* ═══ NOTICE ═══ */
+.notice {
+  background:var(--inf-bg);
+  border:1px solid var(--inf-br);
+  border-left:4px solid var(--navy-m);
+  border-radius:3px;
+  padding:11px 14px;
+  font-size:.81rem;
+  color:var(--navy-d);
+  line-height:1.55;
+  margin-bottom:18px;
+}
+
+/* ═══ FORM ═══ */
+.fg { margin-bottom:15px; }
+.fg label {
+  display:block;
+  font-size:.71rem;
+  font-weight:700;
+  color:var(--navy-d);
+  margin-bottom:5px;
+  text-transform:uppercase;
+  letter-spacing:.07em;
+}
+.fg label .req { color:var(--err); margin-left:2px; }
+.fg input {
+  width:100%;
+  padding:10px 13px;
+  border:1.5px solid var(--border);
+  border-radius:4px;
+  font-family:'IBM Plex Sans',sans-serif;
+  font-size:.94rem;
+  color:var(--text);
+  background:var(--white);
+  outline:none;
+  transition:border-color .18s, box-shadow .18s;
+  appearance:none;
+  -webkit-appearance:none;
+}
+.fg input:focus {
+  border-color:var(--navy-m);
+  box-shadow:0 0 0 3px rgba(0,51,153,.12);
+}
+.fg input[readonly] { background:var(--off); color:var(--muted); cursor:default; }
+.fg input::placeholder { color:#b8c2d6; }
+.fh { font-size:.71rem; color:var(--muted); margin-top:4px; }
+
+/* ═══ BUTTONS ═══ */
+.btn {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:11px 22px;
+  font-family:'IBM Plex Sans',sans-serif;
+  font-size:.82rem;
+  font-weight:700;
+  border:none;
+  border-radius:4px;
+  cursor:pointer;
+  transition:all .18s;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+.btn-navy {
+  background:var(--navy);
+  color:#fff;
+  box-shadow:0 2px 8px rgba(0,32,91,.22);
+}
+.btn-navy:hover { background:var(--navy-d); transform:translateY(-1px); box-shadow:0 4px 14px rgba(0,32,91,.3); }
+.btn-saff {
+  background:var(--saffron);
+  color:#fff;
+  box-shadow:0 2px 8px rgba(255,98,0,.28);
+}
+.btn-saff:hover { background:var(--saff-d); transform:translateY(-1px); }
+.btn-green {
+  background:var(--green);
+  color:#fff;
+  box-shadow:0 2px 8px rgba(0,107,53,.22);
+  width:100%;
+}
+.btn-green:hover { background:#00532A; transform:translateY(-1px); }
+.btn-out {
+  background:transparent;
+  color:var(--navy);
+  border:2px solid var(--navy);
+}
+.btn-out:hover { background:var(--navy-l); }
+.btn-sm { padding:7px 14px; font-size:.74rem; }
+.btn:disabled { opacity:.5; cursor:not-allowed; transform:none!important; box-shadow:none!important; }
+.btn:active { transform:translateY(0)!important; }
+
+/* ═══ DIVIDER ═══ */
+.hr { border:none; border-top:1px solid var(--border); margin:18px 0; }
+
+/* ═══ ALERTS ═══ */
+.alert {
+  padding:13px 16px;
+  border-radius:4px;
+  font-size:.85rem;
+  display:flex;
+  gap:11px;
+  align-items:flex-start;
+  margin-top:14px;
+  animation:fadeIn .3s ease;
+  line-height:1.55;
+}
+.alert-ico { font-size:1.15rem; flex-shrink:0; margin-top:1px; }
+.alert-title { font-weight:700; font-size:.9rem; margin-bottom:2px; }
+.a-ok   { background:var(--ok-bg);   border:1px solid var(--ok-br);   border-left:4px solid var(--ok);  color:var(--ok); }
+.a-err  { background:var(--err-bg);  border:1px solid var(--err-br);  border-left:4px solid var(--err); color:var(--err); }
+.a-warn { background:var(--warn-bg); border:1px solid var(--warn-br); border-left:4px solid var(--warn);color:var(--warn); }
+.a-info { background:var(--inf-bg);  border:1px solid var(--inf-br);  border-left:4px solid var(--navy-m); color:var(--navy-d); }
+
+/* ═══ STEPS ═══ */
+.steps {
+  display:flex;
+  border:1px solid var(--border);
+  border-radius:5px;
+  overflow:hidden;
+  margin-bottom:22px;
+}
+.step {
+  flex:1;
+  padding:9px 6px;
+  text-align:center;
+  font-size:.69rem;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  color:var(--lt);
+  background:var(--off);
+  border-right:1px solid var(--border);
+  transition:all .3s;
+}
+.step:last-child { border-right:none; }
+.step small { display:block; font-size:.62rem; font-weight:400; margin-bottom:2px; color:var(--lt); }
+.step.done  { background:var(--ok-bg);  color:var(--ok);  font-weight:700; }
+.step.done small { color:var(--ok); }
+.step.now   { background:var(--navy);   color:#fff; }
+.step.now small { color:rgba(255,255,255,.65); }
+
+/* ═══ DATA TABLE ═══ */
+.dtable {
+  width:100%;
+  border-collapse:collapse;
+  font-size:.83rem;
+  margin-top:14px;
+  animation:fadeIn .35s ease;
+}
+.dtable th, .dtable td {
+  padding:9px 12px;
+  border:1px solid var(--border);
+  text-align:left;
+  vertical-align:top;
+}
+.dtable th {
+  background:var(--navy);
+  color:rgba(255,255,255,.88);
+  font-weight:600;
+  font-size:.69rem;
+  text-transform:uppercase;
+  letter-spacing:.07em;
+  width:130px;
+  white-space:nowrap;
+}
+.dtable tr:nth-child(even) td { background:var(--off); }
+.mono { font-family:'IBM Plex Mono',monospace; font-size:.72rem; color:var(--navy-m); word-break:break-all; }
+.s-ok { color:var(--ok); font-weight:700; }
+.s-eth { color:var(--navy-m); font-weight:700; font-family:'IBM Plex Mono',monospace; font-size:.76rem; }
+
+/* ═══ WEBCAM ═══ */
+.cam-wrap {
+  background:#080C18;
+  border-radius:5px;
+  overflow:hidden;
+  aspect-ratio:4/3;
+  position:relative;
+  display:flex; align-items:center; justify-content:center;
+  border:2px solid var(--border);
+}
+.cam-wrap video, .cam-wrap img { width:100%; height:100%; object-fit:cover; display:none; }
+.cam-wrap img.show { display:block; }
+.cam-idle {
+  position:absolute; inset:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  color:rgba(255,255,255,.35);
+  font-size:.8rem; text-align:center; gap:12px; padding:24px;
+  font-family:'IBM Plex Sans',sans-serif;
+}
+.cam-idle .ci { font-size:3rem; opacity:.3; }
+.cam-oval-wrap {
+  position:absolute; inset:0;
+  display:none; align-items:center; justify-content:center;
+  pointer-events:none;
+}
+.cam-oval-wrap.show { display:flex; }
+.cam-oval {
+  width:50%;
+  aspect-ratio:.76;
+  border:2.5px dashed rgba(255,255,255,.55);
+  border-radius:50%;
+  box-shadow:0 0 0 9999px rgba(0,0,0,.3);
+  animation:oval-pulse 2.5s ease-in-out infinite;
+}
+@keyframes oval-pulse {
+  0%,100% { border-color:rgba(255,255,255,.55); }
+  50% { border-color:rgba(255,180,80,.85); }
+}
+.live-pill {
+  position:absolute; bottom:12px; left:50%; transform:translateX(-50%);
+  background:rgba(0,0,0,.65);
+  color:#fff;
+  font-size:.65rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+  padding:4px 14px; border-radius:20px;
+  display:none;
+  align-items:center; gap:6px;
+}
+.live-pill.show { display:flex; }
+.live-dot { width:6px; height:6px; background:#EF4444; border-radius:50%; animation:blink 1s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+.cam-controls { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+
+/* ═══ LEDGER ═══ */
+.ledger-wrap {
+  max-height:420px;
+  overflow-y:auto;
+  padding-right:2px;
+}
+.ledger-wrap::-webkit-scrollbar { width:5px; }
+.ledger-wrap::-webkit-scrollbar-thumb { background:var(--border-d); border-radius:3px; }
+.blk {
+  border:1px solid var(--border);
+  border-left:4px solid var(--navy-m);
+  border-radius:0 4px 4px 0;
+  padding:12px 14px 12px 16px;
+  margin-bottom:9px;
+  background:var(--white);
+  animation:fadeIn .3s ease;
+  position:relative;
+}
+.blk.genesis { border-left-color:var(--gold); }
+.blk-idx {
+  position:absolute; top:0; right:0;
+  background:var(--navy-m);
+  color:#fff;
+  font-size:.6rem; font-weight:700; letter-spacing:.06em;
+  padding:2px 9px;
+  border-radius:0 3px 0 4px;
+}
+.blk.genesis .blk-idx { background:var(--gold); }
+.blk-ts { font-family:'IBM Plex Mono',monospace; font-size:.68rem; color:var(--muted); margin-bottom:4px; margin-top:4px; }
+.blk-hash { font-family:'IBM Plex Mono',monospace; font-size:.64rem; color:var(--lt); margin-bottom:5px; word-break:break-all; }
+.blk-data { font-size:.82rem; }
+.blk-name { font-weight:700; color:var(--navy-d); }
+.blk-msg  { color:var(--ok); font-weight:600; font-size:.76rem; margin-top:3px; }
+
+/* ═══ RESULT SUCCESS BOX ═══ */
+.result-box {
+  margin-top:16px;
+  border:2px solid var(--ok);
+  border-radius:5px;
+  overflow:hidden;
+  animation:fadeIn .4s ease;
+}
+.result-hd {
+  background:var(--ok);
+  color:#fff;
+  padding:11px 16px;
+  font-weight:700;
+  font-size:.88rem;
+  display:flex; align-items:center; gap:8px;
+}
+.result-bd { padding:16px; }
+
+/* ═══ SEPOLIA BADGE ═══ */
+.eth-tag {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:var(--navy-d);
+  color:#93C5FD;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:.68rem;
+  padding:3px 10px;
+  border-radius:3px;
+  margin-top:4px;
+  word-break:break-all;
+}
+.eth-tag::before { content:'⛓'; }
+
+/* ═══ CHAIN INFO PANEL ═══ */
+.chain-info-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:7px 0;
+  border-bottom:1px solid var(--border);
+  font-size:.82rem;
+}
+.chain-info-row:last-child { border-bottom:none; }
+.ci-label { color:var(--muted); font-weight:600; font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; }
+.ci-val   { color:var(--text); font-weight:600; }
+.ci-val.mono { font-family:'IBM Plex Mono',monospace; font-size:.72rem; color:var(--navy-m); }
+
+/* ═══ STATS BANNER ═══ */
+.stats-banner {
+  background:var(--navy-d);
+  color:#fff;
+  padding:10px 0;
+  border-bottom:3px solid var(--saffron);
+}
+.stats-inner {
+  max-width:1140px;
+  margin:0 auto;
+  padding:0 28px;
+  display:flex;
+  gap:20px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.stat-pill {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:4px;
+  padding:6px 16px;
+}
+.stat-num {
+  font-size:1.3rem;
+  font-weight:700;
+  font-family:'EB Garamond',serif;
+  color:var(--saffron);
+  line-height:1;
+}
+.stat-lbl {
+  font-size:.68rem;
+  text-transform:uppercase;
+  letter-spacing:.07em;
+  color:rgba(255,255,255,.65);
+  line-height:1.3;
+}
+.stat-divider { flex:1; }
+.stat-refresh {
+  font-size:.7rem;
+  color:rgba(255,255,255,.4);
+  cursor:pointer;
+}
+.stat-refresh:hover { color:rgba(255,255,255,.8); }
+
+/* ═══ SPINNER ═══ */
+.spin {
+  display:inline-block;
+  width:14px; height:14px;
+  border:2px solid rgba(255,255,255,.3);
+  border-top-color:#fff;
+  border-radius:50%;
+  animation:rot .65s linear infinite;
+  flex-shrink:0;
+}
+@keyframes rot { to{transform:rotate(360deg)} }
+.spin.d { border-color:rgba(0,32,91,.18); border-top-color:var(--navy); }
+
+/* ═══ FOOTER ═══ */
+footer {
+  background:var(--navy-d);
+  border-top:3px solid var(--saffron);
+  color:rgba(255,255,255,.5);
+  text-align:center;
+  padding:20px 28px;
+  font-size:.73rem;
+  letter-spacing:.02em;
+  line-height:1.8;
+}
+footer strong { color:rgba(255,255,255,.9); }
+footer a { color:rgba(255,255,255,.55); text-decoration:none; }
+footer a:hover { color:#fff; }
+</style>
+</head>
+<body>
+
+<div class="bar-top"></div>
+<div class="bar-green"></div>
+
+<!-- ═══ HEADER ═══ -->
+<header>
+  <div class="hdr">
+    <svg class="wheel" viewBox="0 0 130 130" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="65" cy="65" r="60" fill="none" stroke="#00205B" stroke-width="2.5"/>
+      <circle cx="65" cy="65" r="17" fill="none" stroke="#00205B" stroke-width="2"/>
+      <circle cx="65" cy="65" r="3.5" fill="#00205B"/>
+      <g stroke="#00205B" stroke-width="1.5">
+        <line x1="65" y1="48" x2="65" y2="7"/>
+        <line x1="74.5" y1="49.8" x2="94.2" y2="14.6"/>
+        <line x1="81.5" y1="55.5" x2="117.8" y2="41.3"/>
+        <line x1="82.5" y1="65" x2="123" y2="65"/>
+        <line x1="81.5" y1="74.5" x2="117.8" y2="88.7"/>
+        <line x1="74.5" y1="80.2" x2="94.2" y2="115.4"/>
+        <line x1="65" y1="82" x2="65" y2="123"/>
+        <line x1="55.5" y1="80.2" x2="35.8" y2="115.4"/>
+        <line x1="48.5" y1="74.5" x2="12.2" y2="88.7"/>
+        <line x1="47.5" y1="65" x2="7" y2="65"/>
+        <line x1="48.5" y1="55.5" x2="12.2" y2="41.3"/>
+        <line x1="55.5" y1="49.8" x2="35.8" y2="14.6"/>
+        <line x1="69.8" y1="48.3" x2="78.8" y2="8.2" opacity=".35"/>
+        <line x1="78.2" y1="51.8" x2="106.5" y2="26.4" opacity=".35"/>
+        <line x1="82.2" y1="60.2" x2="122.3" y2="51.2" opacity=".35"/>
+        <line x1="82.2" y1="69.8" x2="122.3" y2="78.8" opacity=".35"/>
+        <line x1="78.2" y1="78.2" x2="106.5" y2="103.6" opacity=".35"/>
+        <line x1="69.8" y1="81.7" x2="78.8" y2="121.8" opacity=".35"/>
+        <line x1="60.2" y1="81.7" x2="51.2" y2="121.8" opacity=".35"/>
+        <line x1="51.8" y1="78.2" x2="23.5" y2="103.6" opacity=".35"/>
+        <line x1="47.8" y1="69.8" x2="7.7" y2="78.8" opacity=".35"/>
+        <line x1="47.8" y1="60.2" x2="7.7" y2="51.2" opacity=".35"/>
+        <line x1="51.8" y1="51.8" x2="23.5" y2="26.4" opacity=".35"/>
+        <line x1="60.2" y1="48.3" x2="51.2" y2="8.2" opacity=".35"/>
+      </g>
+    </svg>
+
+    <div class="hdr-text">
+      <!-- REMOVED: Ministry of Home Affairs subtitle -->
+      <h1>National Disaster Relief Fund Distribution System</h1>
+    </div>
+
+    <div class="hdr-badges">
+      <div class="hb hb-n">⛓ Sepolia Blockchain</div>
+      <div class="hb hb-s">👁 Biometric Auth</div>
+      <div class="hb hb-g">🔒 Admin Secured</div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══ TICKER ═══ -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span class="dot">◆</span><span>Relief operations active in all declared disaster districts — contact your district collector for camp locations.</span>
+    <span class="dot">◆</span><span>All disbursements are permanently recorded on Ethereum Sepolia blockchain. Tamper-proof &amp; publicly verifiable.</span>
+    <span class="dot">◆</span><span>Biometric face verification mandatory. One-time disbursement per beneficiary — duplicate claims auto-rejected on-chain.</span>
+    <span class="dot">◆</span><span>NDRF Helpline: 011-24363260 &nbsp;|&nbsp; Disaster Helpline: 1078 &nbsp;|&nbsp; PM Relief Fund: 1800-110-708</span>
+    <span class="dot">◆</span><span>Carry your Aadhaar-linked mobile number. Benefits processed on-site with biometric verification.</span>
+    <span class="dot">◆</span><span>On-chain record ID is proof of disbursement — verifiable at any time on Sepolia Etherscan.</span>
+  </div>
+</div>
+
+<!-- ═══ STATS BANNER ═══ -->
+<div class="stats-banner">
+  <div class="stats-inner">
+    <div class="stat-pill">
+      <div>
+        <div class="stat-num" id="stat-total">—</div>
+        <div class="stat-lbl">Total Recipients</div>
+      </div>
+    </div>
+    <div class="stat-pill">
+      <div>
+        <div class="stat-num" id="stat-today">—</div>
+        <div class="stat-lbl">Received Aid Today</div>
+      </div>
+    </div>
+    <div class="stat-pill" id="stat-type-pill" style="display:none;">
+      <div>
+        <div class="stat-num" id="stat-top-type" style="font-size:.85rem;">—</div>
+        <div class="stat-lbl">Most Distributed Aid</div>
+      </div>
+    </div>
+    <div class="stat-divider"></div>
+    <span class="stat-refresh" onclick="loadStats()">↻ Refresh Stats</span>
+  </div>
+</div>
+
+<!-- ═══ BREADCRUMB ═══ -->
+<div class="breadcrumb">
+  <div class="bc-in">
+    Home <span class="bc-sep">›</span>
+    Disaster Management <span class="bc-sep">›</span>
+    Relief Distribution <span class="bc-sep">›</span>
+    <b>Beneficiary Portal</b>
+  </div>
+</div>
+
+<!-- ═══ MAIN ═══ -->
+<main>
+
+  <div class="pg-head">
+    <div>
+      <h2>Relief Fund Management &amp; Beneficiary Registration</h2>
+      <p>Menu 1: Verify fund status via blockchain &nbsp;|&nbsp; Menu 2: Biometric registration &amp; fund disbursement</p>
+    </div>
+    <div class="chain-badge" id="chain-status-badge">
+      <div class="dot-live"></div>
+      Sepolia Testnet — Loading…
+    </div>
+  </div>
+
+  <!-- ═══ TABS ═══ -->
+  <div class="tab-bar">
+    <button class="tab on" onclick="openTab(0)">
+      <span class="tab-num">1</span>
+      🔍 Check Fund Status
+    </button>
+    <button class="tab" onclick="openTab(1)">
+      <span class="tab-num">2</span>
+      📋 Register &amp; Disburse
+    </button>
+    <button class="tab" onclick="openTab(2)">
+      <span class="tab-num">3</span>
+      ⛓ Contract Info
+    </button>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       PANEL 1 — CHECK STATUS
+  ══════════════════════════════════════════ -->
+  <div class="panel on" id="p0">
+    <div class="g2">
+
+      <div class="card">
+        <div class="card-hd">🔍 Check Beneficiary Status</div>
+        <div class="card-bd">
+          <div class="notice">
+            Enter the beneficiary's Aadhaar-linked mobile number to check whether they have received disaster relief funds. Records are fetched from both the local ledger and the Sepolia blockchain contract.
+          </div>
+          <div class="fg">
+            <label>Aadhaar-Linked Mobile Number <span class="req">*</span></label>
+            <input type="tel" id="c-phone" maxlength="10" placeholder="Enter 10-digit mobile number"
+                   oninput="this.value=this.value.replace(/\D/g,'')"
+                   onkeydown="if(event.key==='Enter')checkStatus()"/>
+            <div class="fh">Mobile number registered with Aadhaar card</div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-navy" id="c-btn" onclick="checkStatus()">🔍 Search Blockchain</button>
+            <button class="btn btn-out btn-sm" onclick="checkOnChain()">⛓ Verify On-Chain</button>
+          </div>
+          <div id="c-result"></div>
+        </div>
+      </div>
+
+      <!-- CHANGED: "Local Blockchain Ledger" → "Recent Records" -->
+      <div class="card">
+        <div class="card-hd">📋 Recent Records</div>
+        <div class="card-bd" style="padding:14px 16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <span style="font-size:.79rem;color:var(--muted);">Recent entries — SHA-256 chained</span>
+            <button class="btn btn-out btn-sm" onclick="loadLedger()">↻ Refresh</button>
+          </div>
+          <div class="ledger-wrap" id="ledger">
+            <div style="text-align:center;padding:30px;color:var(--muted);font-size:.82rem;">Loading records…</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       PANEL 2 — REGISTER & DISBURSE
+  ══════════════════════════════════════════ -->
+  <div class="panel" id="p1">
+
+    <div class="steps">
+      <div class="step now" id="s1"><small>Step 1</small>Enter Phone</div>
+      <div class="step"     id="s2"><small>Step 2</small>Face Capture</div>
+      <div class="step"     id="s3"><small>Step 3</small>Disburse &amp; Record</div>
+    </div>
+
+    <div class="g2">
+
+      <div class="card">
+        <div class="card-hd">📋 Beneficiary Verification &amp; Fund Disbursal</div>
+        <div class="card-bd">
+
+          <div id="f1">
+            <div class="notice">
+              Enter the Aadhaar-linked mobile number. The system will locate the Aadhaar record, verify the face biometrically, and record the disbursement on Sepolia blockchain.
+            </div>
+            <div class="fg">
+              <label>Aadhaar-Linked Mobile Number <span class="req">*</span></label>
+              <input type="tel" id="r-phone" maxlength="10" placeholder="10-digit mobile number"
+                     oninput="this.value=this.value.replace(/\D/g,'')"
+                     onkeydown="if(event.key==='Enter')toStep2()"/>
+              <div class="fh">Must match the phone number in Aadhaar records</div>
+            </div>
+            <div class="fg">
+              <label>Aid Type <span class="req">*</span></label>
+              <select id="r-aidtype" style="width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:4px;font-family:'IBM Plex Sans',sans-serif;font-size:.94rem;color:var(--text);background:var(--white);outline:none;">
+                <option value="Food">🍚 Food</option>
+                <option value="Water">💧 Water</option>
+                <option value="Shelter">🏠 Shelter</option>
+                <option value="Medical">🏥 Medical</option>
+                <option value="Clothing">👕 Clothing</option>
+                <option value="General Relief">📦 General Relief</option>
+              </select>
+              <div class="fh">Type of relief being distributed to this beneficiary</div>
+            </div>
+            <div class="fg">
+              <label>Volunteer / Distributor ID</label>
+              <input type="number" id="r-vid" placeholder="e.g. 7" min="1"/>
+              <div class="fh">ID of the relief official overseeing this disbursement</div>
+            </div>
+            <div class="fg">
+              <label>GPS Location</label>
+              <input type="text" id="r-loc" placeholder="Detecting location…" readonly/>
+              <div class="fh">Auto-detected via browser GPS</div>
+            </div>
+            <button class="btn btn-navy" id="f1-btn" onclick="toStep2()">
+              Continue to Face Capture →
+            </button>
+            <div id="f1-msg"></div>
+          </div>
+
+          <div id="f2" style="display:none;">
+            <div class="alert a-info">
+              <span class="alert-ico">📋</span>
+              <div>
+                <div class="alert-title">Phone Accepted — Biometric Capture Required</div>
+                <div>Position the beneficiary's face inside the oval guide. Ensure clear lighting and front-facing alignment. Click <strong>Capture Photo</strong> when ready.</div>
+              </div>
+            </div>
+            <div class="hr"></div>
+            <div class="cam-controls">
+              <button class="btn btn-out btn-sm" id="b-start" onclick="startCam()">▶ Start Camera</button>
+              <button class="btn btn-saff btn-sm" id="b-cap" onclick="captureFace()" disabled>📷 Capture Photo</button>
+              <button class="btn btn-out btn-sm" id="b-retake" onclick="retake()" style="display:none;">↺ Retake</button>
+            </div>
+            <div class="hr"></div>
+            <button class="btn btn-green" id="b-sub" onclick="submitForm()" disabled>
+              ✅ &nbsp;Verify Face &amp; Disburse Fund on Blockchain
+            </button>
+            <div id="f2-msg"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd saffron">📷 Live Biometric Capture</div>
+        <div class="card-bd" style="padding:14px;">
+          <div class="cam-wrap" id="cam-box">
+            <video id="vid" autoplay playsinline></video>
+            <canvas id="cnv" style="display:none;"></canvas>
+            <img id="snap" alt="Captured face"/>
+            <div class="cam-idle" id="cam-idle">
+              <div class="ci">📷</div>
+              <div>Camera activates after entering phone number</div>
+              <div style="font-size:.68rem;opacity:.6;margin-top:4px;">Biometric verification is required for fund disbursement</div>
+            </div>
+            <div class="cam-oval-wrap" id="oval">
+              <div class="cam-oval"></div>
+            </div>
+            <div class="live-pill" id="live-pill">
+              <div class="live-dot"></div> LIVE
+            </div>
+          </div>
+          <div id="d-result"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       PANEL 3 — CONTRACT INFO
+  ══════════════════════════════════════════ -->
+  <div class="panel" id="p2">
+    <div class="g2">
+
+      <div class="card">
+        <div class="card-hd green">⛓ Sepolia Contract Information</div>
+        <div class="card-bd">
+          <div class="notice">Live data fetched directly from the deployed smart contract on Ethereum Sepolia testnet.</div>
+          <div id="chain-info-body">
+            <div style="text-align:center;padding:24px;color:var(--muted);">
+              <span class="spin d"></span>
+              <div style="margin-top:8px;font-size:.82rem;">Fetching contract data…</div>
+            </div>
+          </div>
+          <div class="hr" style="margin-top:18px;"></div>
+          <button class="btn btn-navy" onclick="loadChainInfo()" style="width:100%;">↻ Refresh Contract Data</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">🔍 On-Chain Record Lookup</div>
+        <div class="card-bd">
+          <div class="notice">
+            Query the Sepolia smart contract directly by phone number. This verifies the on-chain record independent of the local database.
+          </div>
+          <div class="fg">
+            <label>Mobile Number</label>
+            <input type="tel" id="oc-phone" maxlength="10" placeholder="10-digit mobile number"
+                   oninput="this.value=this.value.replace(/\D/g,'')"
+                   onkeydown="if(event.key==='Enter')queryOnChain()"/>
+          </div>
+          <button class="btn btn-navy" id="oc-btn" onclick="queryOnChain()">⛓ Query Smart Contract</button>
+          <div id="oc-result"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <strong>National Disaster Relief Fund Distribution System</strong><br/>
+  Powered by Ethereum Sepolia Blockchain &amp; DeepFace Biometrics<br/>
+  <strong>Helpline: 1078</strong> &nbsp;·&nbsp;
+  <strong>NDRF: 011-24363260</strong> &nbsp;·&nbsp;
+  <a href="https://sepolia.etherscan.io" target="_blank">View on Etherscan ↗</a>
+</footer>
+
+
+<script>
+const API = "http://127.0.0.1:5000";
+
+window.addEventListener('DOMContentLoaded', () => {
+  loadLedger();
+  loadChainInfo();
+  loadStats();
+  initGPS();
+});
+
+// ═══ STATS BANNER ═══
+async function loadStats() {
+  try {
+    const res  = await fetch(`${API}/stats`);
+    const data = await res.json();
+    if (data.error) return;
+
+    document.getElementById('stat-total').textContent = data.total_recipients ?? '—';
+    document.getElementById('stat-today').textContent = data.today_recipients ?? '—';
+
+    if (data.by_aid_type && data.by_aid_type.length) {
+      const top = data.by_aid_type[0];
+      document.getElementById('stat-top-type').textContent = `${top.AidType} (${top.cnt})`;
+      document.getElementById('stat-type-pill').style.display = 'flex';
+    }
+  } catch(e) {
+    // silently fail — stats are supplementary
+  }
+}
+
+function initGPS() {
+  const el = document.getElementById('r-loc');
+  if (!navigator.geolocation) { el.value = 'GPS not supported'; return; }
+  navigator.geolocation.getCurrentPosition(
+    p => { el.value = `${p.coords.latitude.toFixed(6)}, ${p.coords.longitude.toFixed(6)}`; },
+    () => { el.value = 'Location unavailable'; }
+  );
+}
+
+function openTab(i) {
+  document.querySelectorAll('.tab').forEach((b,j) => b.classList.toggle('on', i===j));
+  document.querySelectorAll('.panel').forEach((p,j) => p.classList.toggle('on', i===j));
+  if (i === 2) loadChainInfo();
+}
+
+function goStep(n) {
+  [1,2,3].forEach(i => {
+    const e = document.getElementById('s'+i);
+    e.className = 'step' + (i<n ? ' done' : i===n ? ' now' : '');
+    const sm = e.querySelector('small');
+    if (sm) sm.style.color = '';
+  });
+}
+
+function msg(id, cls, ico, title, body) {
+  document.getElementById(id).innerHTML = `
+    <div class="alert ${cls}">
+      <span class="alert-ico">${ico}</span>
+      <div><div class="alert-title">${title}</div><div>${body}</div></div>
+    </div>`;
+}
+function clr(id) { document.getElementById(id).innerHTML = ''; }
+
+// ═══ PANEL 1 — CHECK STATUS ═══
+async function checkStatus() {
+  const phone = document.getElementById('c-phone').value.trim();
+  if (phone.length !== 10) {
+    msg('c-result','a-err','❌','Invalid Input','Enter a valid 10-digit mobile number.');
+    return;
+  }
+  const btn = document.getElementById('c-btn');
+  btn.innerHTML = '<span class="spin"></span> Searching…'; btn.disabled = true; clr('c-result');
+
+  try {
+    const res   = await fetch(`${API}/blockchain`);
+    const chain = await res.json();
+    const hits  = chain.filter(b => b.data && String(b.data.phone) === phone && b.data.name);
+
+    if (!hits.length) {
+      document.getElementById('c-result').innerHTML = `
+        <div class="alert a-warn" style="margin-top:14px;">
+          <span class="alert-ico">⚠️</span>
+          <div>
+            <div class="alert-title">Fund Not Received</div>
+            <div>No disbursement record found for this mobile number. This beneficiary is eligible — go to <strong>Menu 2</strong> to register.</div>
+          </div>
+        </div>`;
+      return;
+    }
+
+    const r = hits[hits.length - 1];
+    document.getElementById('c-result').innerHTML = `
+      <div class="alert a-ok" style="margin-top:14px;">
+        <span class="alert-ico">✅</span>
+        <div>
+          <div class="alert-title">Aid Already Disbursed</div>
+          <div>This beneficiary has received disaster relief aid. They may receive again after 24 hours from last disbursement.</div>
+        </div>
+      </div>
+      <table class="dtable">
+        <tr><th>Name</th><td>${r.data.name||'—'}</td></tr>
+        <tr><th>Aid Type</th><td><strong>${r.data.aid_type||r.data.message||'—'}</strong></td></tr>
+        <tr><th>Date</th><td>${r.data.date||'—'}</td></tr>
+        <tr><th>Time</th><td>${r.data.time||'—'}</td></tr>
+        <tr><th>Block #</th><td>${r.index}</td></tr>
+        <tr><th>On-Chain ID</th><td>${r.data.on_chain_id ?? '—'}</td></tr>
+        <tr><th>Block Hash</th><td><span class="mono">${r.hash}</span></td></tr>
+      </table>`;
+
+  } catch(e) {
+    msg('c-result','a-err','❌','Server Error', `Cannot connect: ${e.message}`);
+  } finally {
+    btn.innerHTML = '🔍 Search Blockchain'; btn.disabled = false;
+  }
+}
+
+async function checkOnChain() {
+  const phone = document.getElementById('c-phone').value.trim();
+  if (phone.length !== 10) {
+    msg('c-result','a-err','❌','Invalid Input','Enter a 10-digit mobile number first.'); return;
+  }
+  clr('c-result');
+  document.getElementById('c-result').innerHTML = `
+    <div class="alert a-info" style="margin-top:14px;">
+      <span class="alert-ico"><span class="spin d"></span></span>
+      <div>Querying Sepolia smart contract…</div>
+    </div>`;
+  try {
+    const res  = await fetch(`${API}/chain/check/${phone}`);
+    const data = await res.json();
+    if (data.error) { msg('c-result','a-err','❌','Contract Error', data.error); return; }
+    if (!data.received) {
+      msg('c-result','a-warn','⚠️','Not Found On-Chain','No on-chain record for this phone number.');
+      return;
+    }
+    document.getElementById('c-result').innerHTML = `
+      <div class="alert a-ok" style="margin-top:14px;">
+        <span class="alert-ico">✅</span>
+        <div><div class="alert-title">Confirmed On-Chain (Sepolia)</div>
+        <div>Record exists and is verified on the blockchain.</div></div>
+      </div>
+      <table class="dtable">
+        <tr><th>Record ID</th><td>#${data.record_id}</td></tr>
+        <tr><th>Name</th><td>${data.name||'—'}</td></tr>
+        <tr><th>Status</th><td class="s-ok">${data.message||'—'}</td></tr>
+        <tr><th>Date</th><td>${data.date||'—'}</td></tr>
+        <tr><th>Time</th><td>${data.time||'—'}</td></tr>
+        <tr><th>Volunteer ID</th><td>${data.vid||'—'}</td></tr>
+        <tr><th>Block Time</th><td>${data.block_time ? new Date(data.block_time*1000).toLocaleString() : '—'}</td></tr>
+      </table>`;
+  } catch(e) {
+    msg('c-result','a-err','❌','Error', e.message);
+  }
+}
+
+// ═══ LOCAL LEDGER — phone, location, TX hash REMOVED ═══
+async function loadLedger() {
+  const el = document.getElementById('ledger');
+  el.innerHTML = '<div style="text-align:center;padding:22px;"><span class="spin d"></span></div>';
+  try {
+    const res   = await fetch(`${API}/blockchain`);
+    const chain = await res.json();
+
+    if (!chain.length) {
+      el.innerHTML = '<div style="text-align:center;padding:24px;color:var(--muted);font-size:.82rem;">No records yet</div>';
+      return;
+    }
+
+    el.innerHTML = [...chain].reverse().map(b => `
+      <div class="blk ${b.index===0?'genesis':''}">
+        <div class="blk-idx">BLOCK ${b.index}</div>
+        <div class="blk-ts">${b.timestamp}</div>
+        <div class="blk-hash">PREV: ${b.previous_hash.slice(0,18)}… &nbsp;·&nbsp; HASH: ${b.hash.slice(0,18)}…</div>
+        <div class="blk-data">
+          ${b.index === 0
+            ? '<em style="color:var(--muted)">Genesis Block — Ledger Initialised</em>'
+            : `<span class="blk-name">${b.data.name||'—'}</span>
+               <div class="blk-msg">🎁 ${b.data.aid_type||b.data.message||'Aid Received'} &nbsp;·&nbsp; 🗓 ${b.data.date||''} ${b.data.time||''}</div>`
+          }
+        </div>
+      </div>`).join('');
+
+  } catch(e) {
+    el.innerHTML = `<div class="alert a-err" style="margin:0;"><span class="alert-ico">❌</span><div>Failed: ${e.message}</div></div>`;
+  }
+}
+
+// ═══ PANEL 2 ═══
+function toStep2() {
+  const phone = document.getElementById('r-phone').value.trim();
+  if (phone.length !== 10) {
+    msg('f1-msg','a-err','❌','Invalid Number','Enter a valid 10-digit mobile number.'); return;
+  }
+  clr('f1-msg');
+  document.getElementById('f1').style.display = 'none';
+  document.getElementById('f2').style.display = 'block';
+  goStep(2);
+}
+
+let stream      = null;
+let capturedB64 = null;
+
+async function startCam() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { width: 640, height: 480, facingMode: 'user' },
+      audio: false
+    });
+    const vid = document.getElementById('vid');
+    vid.srcObject = stream;
+    vid.style.display = 'block';
+    document.getElementById('cam-idle').style.display  = 'none';
+    document.getElementById('oval').classList.add('show');
+    document.getElementById('live-pill').classList.add('show');
+    document.getElementById('b-cap').disabled = false;
+  } catch(e) {
+    alert('Camera access denied: ' + e.message);
+  }
+}
+
+function captureFace() {
+  const vid  = document.getElementById('vid');
+  const cnv  = document.getElementById('cnv');
+  const snap = document.getElementById('snap');
+
+  cnv.width  = vid.videoWidth  || 640;
+  cnv.height = vid.videoHeight || 480;
+  cnv.getContext('2d').drawImage(vid, 0, 0);
+  capturedB64 = cnv.toDataURL('image/jpeg', 0.88);
+
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  vid.style.display  = 'none';
+  document.getElementById('oval').classList.remove('show');
+  document.getElementById('live-pill').classList.remove('show');
+
+  snap.src = capturedB64;
+  snap.classList.add('show');
+  document.getElementById('b-retake').style.display = 'inline-flex';
+  document.getElementById('b-cap').disabled  = true;
+  document.getElementById('b-sub').disabled  = false;
+  goStep(3);
+}
+
+function retake() {
+  capturedB64 = null;
+  const snap  = document.getElementById('snap');
+  snap.classList.remove('show');
+  snap.src = '';
+  document.getElementById('b-retake').style.display = 'none';
+  document.getElementById('b-sub').disabled = true;
+  document.getElementById('b-cap').disabled = false;
+  goStep(2);
+  startCam();
+}
+
+async function submitForm() {
+  if (!capturedB64) { alert('Please capture a photo first.'); return; }
+
+  const phone    = document.getElementById('r-phone').value.trim();
+  const location = document.getElementById('r-loc').value;
+  const vid      = document.getElementById('r-vid').value;
+  const aidType  = document.getElementById('r-aidtype').value;
+
+  const btn = document.getElementById('b-sub');
+  btn.innerHTML = '<span class="spin"></span> Verifying face &amp; recording on blockchain…';
+  btn.disabled = true;
+  clr('f2-msg');
+
+  try {
+    const res  = await fetch(`${API}/verify`, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        phone_number: phone,
+        live_photo:   capturedB64,
+        location:     location,
+        vid:          vid ? parseInt(vid) : null,
+        aid_type:     aidType
+      })
+    });
+    const data = await res.json();
+
+    if (data.already_registered) {
+      msg('f2-msg','a-warn','⏳','Aid Already Disbursed Today',
+        (data.message || 'This person has already received aid today.') +
+        ' <strong>They may receive again from tomorrow (24-hour cooldown).</strong>');
+      return;
+    }
+    if (res.status === 401) {
+      const det = data.details || {};
+      const arcInfo = det.arcface_distance !== undefined
+        ? ` ArcFace: ${det.arcface_distance} / ${det.arcface_threshold}`  : '';
+      const vggInfo = det.vggface_distance !== undefined
+        ? ` · VGG-Face: ${det.vggface_distance} / ${det.vggface_threshold}` : '';
+      msg('f2-msg','a-err','❌','Face Verification Failed',
+        `${data.message || 'Live photo does not match Aadhaar record.'}
+        ${arcInfo || vggInfo ? `<br><small style="opacity:.75">Scores —${arcInfo}${vggInfo}</small>` : ''}`);
+      return;
+    }
+    if (res.status === 404) {
+      msg('f2-msg','a-err','❌','Record Not Found', data.message || 'Phone number not found in Aadhaar database.');
+      return;
+    }
+    if (res.status === 207) {
+      msg('f2-msg','a-warn','⚠️','Partial Success',
+        `Saved to database but on-chain recording failed. Check Sepolia gas balance.`);
+      return;
+    }
+    if (!data.success) {
+      msg('f2-msg','a-err','❌','Error', data.message || 'An unexpected error occurred.');
+      return;
+    }
+
+    msg('f2-msg','a-ok','✅','Verification Successful','Face matched Aadhaar record. Aid disbursement recorded on Sepolia blockchain.');
+    goStep(3);
+
+    document.getElementById('d-result').innerHTML = `
+      <div class="result-box">
+        <div class="result-hd">✅ Aid Disbursed &amp; Recorded on Sepolia Blockchain</div>
+        <div class="result-bd">
+          <table class="dtable" style="margin-top:0;">
+            <tr><th>Beneficiary</th><td>${data.message||'—'}</td></tr>
+            <tr><th>Aid Type</th><td><strong>${data.aid_type||'—'}</strong></td></tr>
+            <tr><th>Status</th><td class="s-ok">✅ Aid Received &amp; Blockchain Updated</td></tr>
+            <tr><th>On-Chain ID</th><td><strong>#${data.on_chain_id ?? '—'}</strong></td></tr>
+            <tr><th>Sepolia Block</th><td>${data.sepolia_block ?? '—'}</td></tr>
+            <tr><th>TX Hash</th>
+                <td>
+                  <div class="eth-tag">${data.tx_hash||'—'}</div>
+                  ${data.tx_hash
+                    ? `<a href="https://sepolia.etherscan.io/tx/${data.tx_hash}"
+                          target="_blank"
+                          style="font-size:.71rem;color:var(--navy-m);display:block;margin-top:4px;">
+                         View on Etherscan ↗
+                       </a>`
+                    : ''}
+                </td>
+            </tr>
+            <tr><th>Local Block</th><td>#${data.block_index ?? '—'}</td></tr>
+            <tr><th>Local Hash</th><td><span class="mono">${data.block_hash||'—'}</span></td></tr>
+            <tr><th>Next Eligible</th><td>After 24 hours from now</td></tr>
+          </table>
+        </div>
+      </div>`;
+
+    loadLedger();
+    loadChainInfo();
+    loadStats();
+
+  } catch(e) {
+    msg('f2-msg','a-err','❌','Network Error', `Could not reach server: ${e.message}`);
+  } finally {
+    btn.innerHTML = '✅ &nbsp;Verify Face &amp; Disburse Fund on Blockchain';
+    btn.disabled  = false;
+  }
+}
+
+// ═══ PANEL 3 — CONTRACT INFO (contract address & admin wallet HIDDEN) ═══
+async function loadChainInfo() {
+  const el    = document.getElementById('chain-info-body');
+  const badge = document.getElementById('chain-status-badge');
+
+  el.innerHTML = '<div style="text-align:center;padding:24px;"><span class="spin d"></span></div>';
+
+  try {
+    const res  = await fetch(`${API}/chain/info`);
+    const data = await res.json();
+
+    if (data.error) {
+      el.innerHTML = `<div class="alert a-err" style="margin:0;"><span class="alert-ico">❌</span><div>Contract error: ${data.error}</div></div>`;
+      badge.innerHTML = '<div class="dot-live" style="background:#EF4444;"></div> Contract Error';
+      return;
+    }
+
+    badge.innerHTML = `<div class="dot-live"></div> Sepolia — ${data.total_records ?? 0} Records`;
+
+    // Contract address and admin wallet are intentionally hidden
+    el.innerHTML = `
+      <div class="chain-info-row">
+        <span class="ci-label">Network</span>
+        <span class="ci-val">🌐 ${data.network||'Sepolia Testnet'}</span>
+      </div>
+      <div class="chain-info-row">
+        <span class="ci-label">Chain ID</span>
+        <span class="ci-val">${data.chain_id||11155111}</span>
+      </div>
+      <div class="chain-info-row">
+        <span class="ci-label">Total Records</span>
+        <span class="ci-val" style="color:var(--ok);font-weight:700;font-size:1.1rem;">${data.total_records ?? 0}</span>
+      </div>
+      <div class="chain-info-row">
+        <span class="ci-label">Etherscan</span>
+        <span class="ci-val">
+          <a href="https://sepolia.etherscan.io/address/${data.contract}"
+             target="_blank"
+             style="color:var(--navy-m);font-size:.78rem;">
+            View Contract ↗
+          </a>
+        </span>
+      </div>`;
+
+  } catch(e) {
+    el.innerHTML = `<div class="alert a-warn" style="margin:0;"><span class="alert-ico">⚠️</span>
+      <div><div class="alert-title">Cannot Reach Backend</div>
+      <div>Make sure Flask server is running on port 5000. Error: ${e.message}</div></div></div>`;
+    badge.innerHTML = '<div class="dot-live" style="background:#F59E0B;animation:none;"></div> Server Offline';
+  }
+}
+
+async function queryOnChain() {
+  const phone = document.getElementById('oc-phone').value.trim();
+  if (phone.length !== 10) {
+    msg('oc-result','a-err','❌','Invalid','Enter a 10-digit mobile number.'); return;
+  }
+  const btn = document.getElementById('oc-btn');
+  btn.innerHTML = '<span class="spin"></span> Querying…'; btn.disabled = true; clr('oc-result');
+
+  try {
+    const res  = await fetch(`${API}/chain/check/${phone}`);
+    const data = await res.json();
+
+    if (data.error) { msg('oc-result','a-err','❌','Contract Error', data.error); return; }
+    if (!data.received) {
+      msg('oc-result','a-warn','⚠️','Not Found','No on-chain record for this phone number.');
+      return;
+    }
+
+    document.getElementById('oc-result').innerHTML = `
+      <div class="alert a-ok" style="margin-top:14px;">
+        <span class="alert-ico">✅</span>
+        <div><div class="alert-title">Verified On-Chain — Sepolia Blockchain</div>
+        <div>Record ID <strong>#${data.record_id}</strong> confirmed immutably on Sepolia.</div></div>
+      </div>
+      <table class="dtable">
+        <tr><th>Record ID</th><td><strong>#${data.record_id}</strong></td></tr>
+        <tr><th>Name</th><td>${data.name||'—'}</td></tr>
+        <tr><th>Aid Type</th><td><strong>${data.aid_type||'—'}</strong></td></tr>
+        <tr><th>Date</th><td>${data.date||'—'}</td></tr>
+        <tr><th>Time</th><td>${data.time||'—'}</td></tr>
+        <tr><th>Vol. ID</th><td>${data.vid||'—'}</td></tr>
+        <tr><th>Block Time</th><td>${data.block_time ? new Date(data.block_time*1000).toLocaleString('en-IN') : '—'}</td></tr>
+        <tr><th>Next Eligible</th><td>${data.next_eligible ? new Date(data.next_eligible*1000).toLocaleString('en-IN') : '—'}</td></tr>
+      </table>`;
+
+  } catch(e) {
+    msg('oc-result','a-err','❌','Error', e.message);
+  } finally {
+    btn.innerHTML = '⛓ Query Smart Contract'; btn.disabled = false;
+  }
+}
+</script>
+</body>
+</html>
